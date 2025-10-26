@@ -12,6 +12,17 @@ const precioController = {};
  * @param {object} req - Objeto de solicitud de Express (contiene el body).
  * @param {object} res - Objeto de respuesta de Express.
  */
+// Método para obtener TODOS los precios
+precioController.obtenerTodosPrecios = async (req, res) => {
+  try {
+    // Necesitarás crear este método en el modelo Precio
+    const precios = await Precio.findAll();
+    res.json(precios); // Enviar array directo, no objeto
+  } catch (error) {
+    console.error('❌ Error obteniendo precios:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
 precioController.crearPrecio = async (req, res) => {
     try {
         // Desestructurar los datos del precio del cuerpo de la solicitud
@@ -192,6 +203,54 @@ precioController.actualizarPrecio = async (req, res) => {
     } catch (error) {
         // Manejo de errores internos del servidor
         console.error('❌ Error actualizando precio:', error);
+        res.status(500).json({
+            error: 'Error interno del servidor al actualizar precio.'
+        });
+    }
+};
+/**
+ * Función controladora para actualizar un precio por su ID
+ * Método HTTP: PUT /api/precios/:id
+ * @param {object} req - Objeto de solicitud de Express (contiene params y body).
+ * @param {object} res - Objeto de respuesta de Express.
+ */
+precioController.actualizarPrecioPorId = async (req, res) => {
+    try {
+        // 1. Obtener el ID del precio y los nuevos datos
+        const { id } = req.params;
+        const { precio, precioOferta, moneda, activo } = req.body;
+        
+        console.log(`🔄 Actualizando precio por ID: ${id}`); // Log de inicio
+        
+        // 2. Verificar que el precio existe
+        // Necesitarás crear este método en el modelo Precio
+        const precioExistente = await Precio.findById(id);
+        if (!precioExistente) {
+            return res.status(404).json({
+                error: 'Precio no encontrado.'
+            });
+        }
+        
+        // 3. Actualizar el precio
+        const { db } = require('../config/firebase');
+        await db.collection('precios').doc(precioExistente.firestoreId).update({
+            ...(precio !== undefined && { precio }),
+            ...(precioOferta !== undefined && { precioOferta }),
+            ...(moneda && { moneda }),
+            ...(activo !== undefined && { activo }),
+            fechaActualizacion: new Date()
+        });
+        
+        console.log(`✅ Precio actualizado por ID: ${id}`); // Log de éxito
+        
+        // 4. Enviar respuesta de éxito
+        res.json({
+            message: 'Precio actualizado exitosamente'
+        });
+        
+    } catch (error) {
+        // Manejo de errores
+        console.error('❌ Error actualizando precio por ID:', error);
         res.status(500).json({
             error: 'Error interno del servidor al actualizar precio.'
         });

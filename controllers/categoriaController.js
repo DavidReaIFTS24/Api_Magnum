@@ -70,10 +70,8 @@ categoriaController.obtenerCategorias = async (req, res) => {
         console.log(`✅ Obtenidas ${categorias.length} categorías`); // Log de éxito
 
         // 2. Enviar respuesta exitosa (código 200 por defecto) con las categorías y el total
-        res.json({
-            categorias,
-            total: categorias.length
-        });
+        res.json(
+            categorias);
 
     } catch (error) {
         // Manejo de errores generales

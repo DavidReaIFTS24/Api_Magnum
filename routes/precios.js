@@ -14,5 +14,7 @@ router.get('/historial/:productoId', precioController.obtenerHistorialPrecios);
 // Solo admin
 router.post('/', isAdmin, precioController.crearPrecio);
 router.put('/producto/:productoId', isAdmin, precioController.actualizarPrecio);
+router.put('/:id', isAdmin, precioController.actualizarPrecioPorId);
+router.get('/', precioController.obtenerTodosPrecios);
 
 module.exports = router;

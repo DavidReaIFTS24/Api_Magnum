@@ -84,7 +84,7 @@ class Producto {
       const snapshot = await db.collection('productos')
         .where('activo', '==', true) // Filtra para obtener solo los productos no eliminados lógicamente.
         .get();
-      // Mapea los resultados a un array de objetos JavaScript.
+      // Mapea los resultados a un array de objetos JS.
       return snapshot.docs.map(doc => ({ 
         firestoreId: doc.id,
         ...doc.data()

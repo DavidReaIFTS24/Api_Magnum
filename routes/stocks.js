@@ -15,5 +15,7 @@ router.get('/producto/:productoId', stockController.obtenerStockProducto);
 router.post('/', isAdmin, stockController.crearStock);
 router.put('/producto/:productoId', isAdmin, stockController.actualizarStock);
 router.patch('/ajustar/:productoId', isAdmin, stockController.ajustarStock);
+router.put('/:id', isAdmin, stockController.actualizarStockPorId);
+router.get('/', stockController.obtenerTodosStocks);
 
 module.exports = router;

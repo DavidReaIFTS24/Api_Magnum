@@ -12,6 +12,17 @@ const stockController = {};
  * @param {object} req - Objeto de solicitud de Express (contiene el body).
  * @param {object} res - Objeto de respuesta de Express.
  */
+// Método para obtener TODOS los stocks
+stockController.obtenerTodosStocks = async (req, res) => {
+  try {
+    // Necesitarás crear este método en el modelo Stock
+    const stocks = await Stock.findAll();
+    res.json(stocks); // Enviar array directo, no objeto
+  } catch (error) {
+    console.error('❌ Error obteniendo stocks:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
 stockController.crearStock = async (req, res) => {
     try {
         // 1. Desestructurar los datos del stock del cuerpo de la solicitud
@@ -280,6 +291,55 @@ stockController.ajustarStock = async (req, res) => {
         });
     }
 };
+// -----------------------------------------------------------------------------
 
+/**
+ * Función controladora para actualizar un stock por su ID
+ * Método HTTP: PUT /api/stocks/:id
+ * @param {object} req - Objeto de solicitud de Express (contiene params y body).
+ * @param {object} res - Objeto de respuesta de Express.
+ */
+stockController.actualizarStockPorId = async (req, res) => {
+    try {
+        // 1. Obtener el ID del stock y los nuevos datos
+        const { id } = req.params;
+        const { cantidad, minimo, ubicacion, activo } = req.body;
+        
+        console.log(`🔄 Actualizando stock por ID: ${id}`); // Log de inicio
+        
+        // 2. Verificar que el stock existe
+        // Necesitarás crear este método en el modelo Stock
+        const stockExistente = await Stock.findById(id);
+        if (!stockExistente) {
+            return res.status(404).json({
+                error: 'Stock no encontrado.'
+            });
+        }
+        
+        // 3. Actualizar el stock
+        const { db } = require('../config/firebase');
+        await db.collection('stocks').doc(stockExistente.firestoreId).update({
+            ...(cantidad !== undefined && { cantidad }),
+            ...(minimo !== undefined && { minimo }),
+            ...(ubicacion && { ubicacion }),
+            ...(activo !== undefined && { activo }),
+            fechaActualizacion: new Date()
+        });
+        
+        console.log(`✅ Stock actualizado por ID: ${id}`); // Log de éxito
+        
+        // 4. Enviar respuesta de éxito
+        res.json({
+            message: 'Stock actualizado exitosamente'
+        });
+        
+    } catch (error) {
+        // Manejo de errores
+        console.error('❌ Error actualizando stock por ID:', error);
+        res.status(500).json({
+            error: 'Error interno del servidor al actualizar stock.'
+        });
+    }
+};
 // Exportar el objeto controlador
 module.exports = stockController;

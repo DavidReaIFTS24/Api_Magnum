@@ -74,7 +74,43 @@ class Stock {
       throw error;
     }
   }
-
+// Método para obtener todos los stocks activos
+static async findAll() {
+  try {
+    const snapshot = await db.collection('stocks')
+      .where('activo', '==', true)
+      .get();
+    return snapshot.docs.map(doc => ({
+      firestoreId: doc.id,
+      ...doc.data()
+    }));
+  } catch (error) {
+    console.error('❌ Error obteniendo stocks:', error);
+    throw error;
+  }
+}
+// --- Método Estático: Buscar por ID Autoincrementable ---
+static async findById(id) {
+  try {
+    const snapshot = await db.collection('stocks')
+      .where('id', '==', id)
+      .limit(1)
+      .get();
+    
+    if (snapshot.empty) {
+      return null;
+    }
+    
+    const doc = snapshot.docs[0];
+    return { 
+      firestoreId: doc.id,
+      ...doc.data()
+    };
+  } catch (error) {
+    console.error('❌ Error buscando stock por ID:', error);
+    throw error;
+  }
+}
   // --- Método Estático: Actualizar Cantidad de Stock ---
   // Realiza una operación de actualización directa sobre la cantidad del stock activo.
   static async updateCantidad(productoId, nuevaCantidad) {

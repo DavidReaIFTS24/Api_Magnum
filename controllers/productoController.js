@@ -1,4 +1,4 @@
-// Importación de modelos necesarios
+
 const Producto = require('../models/productoModel'); // Modelo principal del producto
 const Precio = require('../models/precioModel');     // Modelo para manejar el precio (historial)
 const Stock = require('../models/stockModel');      // Modelo para manejar el stock (inventario)
@@ -134,10 +134,7 @@ productoController.obtenerProductos = async (req, res) => {
         console.log(`✅ Obtenidos ${productosCompletos.length} productos`); // Log de éxito
         
         // 3. Enviar respuesta exitosa con la lista enriquecida
-        res.json({
-            productos: productosCompletos,
-            total: productosCompletos.length
-        });
+        res.json(productosCompletos);
         
     } catch (error) {
         // Manejo de errores

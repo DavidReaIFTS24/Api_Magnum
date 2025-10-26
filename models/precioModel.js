@@ -20,6 +20,21 @@ class Precio {
     // Registra el momento exacto en que se crea este registro de precio.
     this.fechaCreacion = new Date(); 
   }
+// Método para obtener todos los precios activos
+static async findAll() {
+  try {
+    const snapshot = await db.collection('precios')
+      .where('activo', '==', true)
+      .get();
+    return snapshot.docs.map(doc => ({
+      firestoreId: doc.id,
+      ...doc.data()
+    }));
+  } catch (error) {
+    console.error('❌ Error obteniendo precios:', error);
+    throw error;
+  }
+}
 
   // --- Método de Instancia: Guardar (Crear) un Nuevo Registro de Precio ---
   // Este método maneja la lógica clave del historial: desactiva el precio antiguo antes de guardar el nuevo.
@@ -87,6 +102,28 @@ class Precio {
       throw error;
     }
   }
+// --- Método Estático: Buscar por ID Autoincrementable ---
+static async findById(id) {
+  try {
+    const snapshot = await db.collection('precios')
+      .where('id', '==', id)
+      .limit(1)
+      .get();
+    
+    if (snapshot.empty) {
+      return null;
+    }
+    
+    const doc = snapshot.docs[0];
+    return { 
+      firestoreId: doc.id,
+      ...doc.data()
+    };
+  } catch (error) {
+    console.error('❌ Error buscando precio por ID:', error);
+    throw error;
+  }
+}
 
   // --- Método Estático: Obtener Historial de Precios ---
   static async findHistorialByProductoId(productoId) {
